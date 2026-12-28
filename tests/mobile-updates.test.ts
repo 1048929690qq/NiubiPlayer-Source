@@ -8,7 +8,7 @@ import type { AppNotice, MobilePlatform, UpdateDownloadProgress } from '../src/s
 const SHA_A = 'a'.repeat(64)
 const SHA_B = 'b'.repeat(64)
 
-function jsonUpstream(data: unknown, url = 'https://api.github.com/repos/1048929690qq/PandaTv-Update/releases?per_page=30&page=1', status = 200): ProxyFetchResult {
+function jsonUpstream(data: unknown, url = 'https://api.github.com/repos/1048929690qq/NiubiPlayer/releases?per_page=30&page=1', status = 200): ProxyFetchResult {
   const text = JSON.stringify(data)
   return {
     status,
@@ -68,8 +68,8 @@ describe('mobile update helpers', () => {
   })
 
   it('matches platform-specific release artifact names', () => {
-    expect(matchMobileAssetVersion('Panda-Android-1.2.2.apk', 'android')).toBe('1.2.2')
-    expect(matchMobileAssetVersion('Panda-TV-1.2.2.apk', 'android')).toBeUndefined()
+    expect(matchMobileAssetVersion('牛逼播放器-Android-1.2.2.apk', 'android')).toBe('1.2.2')
+    expect(matchMobileAssetVersion('牛逼播放器-TV-1.2.2.apk', 'android')).toBeUndefined()
     expect(matchMobileAssetVersion('Panda-iOS-1.2.2-unsigned.ipa', 'ios')).toBe('1.2.2')
     expect(matchMobileAssetVersion('Panda-iOS-1.2.2-unsigned.ipa', 'ipados')).toBe('1.2.2')
     expect(matchMobileAssetVersion('Panda-iPad-1.1.3-unsigned.ipa', 'ipados')).toBeUndefined()
@@ -83,34 +83,34 @@ describe('createMobileUpdater', () => {
         tag_name: 'v1.2.3-rc1',
         draft: false,
         prerelease: true,
-        html_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.3-rc1',
+        html_url: 'https://github.com/1048929690qq/NiubiPlayer/releases/tag/v1.2.3-rc1',
         assets: [{
-          name: 'Panda-Android-1.2.3.apk',
+          name: '牛逼播放器-Android-1.2.3.apk',
           state: 'uploaded',
           size: 5_000_000,
           digest: `sha256:${SHA_B}`,
-          browser_download_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.3-rc1/Panda-Android-1.2.3.apk',
+          browser_download_url: 'https://github.com/1048929690qq/NiubiPlayer/releases/download/v1.2.3-rc1/牛逼播放器-Android-1.2.3.apk',
         }],
       },
       {
         tag_name: 'v1.2.2',
         draft: false,
         prerelease: false,
-        html_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2',
+        html_url: 'https://github.com/1048929690qq/NiubiPlayer/releases/tag/v1.2.2',
         assets: [
           {
-            name: 'Panda-Android-1.2.2.apk',
+            name: '牛逼播放器-Android-1.2.2.apk',
             state: 'uploaded',
             size: 4_000_000,
             digest: `sha256:${SHA_A}`,
-            browser_download_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.2/Panda-Android-1.2.2.apk',
+            browser_download_url: 'https://github.com/1048929690qq/NiubiPlayer/releases/download/v1.2.2/牛逼播放器-Android-1.2.2.apk',
           },
           {
             name: 'Panda-iOS-1.2.2-unsigned.ipa',
             state: 'uploaded',
             size: 3_000_000,
             digest: `sha256:${SHA_B}`,
-            browser_download_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.2/Panda-iOS-1.2.2-unsigned.ipa',
+            browser_download_url: 'https://github.com/1048929690qq/NiubiPlayer/releases/download/v1.2.2/Panda-iOS-1.2.2-unsigned.ipa',
           },
         ],
       },
@@ -122,8 +122,8 @@ describe('createMobileUpdater', () => {
       if (url.endsWith('/__panda/update/download')) {
         const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>
         expect(body).toEqual({
-          name: 'Panda-Android-1.2.2.apk',
-          url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.2/Panda-Android-1.2.2.apk',
+          name: '牛逼播放器-Android-1.2.2.apk',
+          url: 'https://github.com/1048929690qq/NiubiPlayer/releases/download/v1.2.2/牛逼播放器-Android-1.2.2.apk',
           size: 4_000_000,
           sha256: SHA_A,
           version: '1.2.2',
@@ -160,7 +160,7 @@ describe('createMobileUpdater', () => {
       canOpenReleases: true,
       canDownload: true,
       size: 4_000_000,
-      releaseUrl: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2',
+      releaseUrl: 'https://github.com/1048929690qq/NiubiPlayer/releases/tag/v1.2.2',
     })
 
     const progress: UpdateDownloadProgress[] = []
@@ -177,7 +177,7 @@ describe('createMobileUpdater', () => {
     expect(notices).toEqual([])
 
     await updater.openReleases()
-    expect(openUrl).toHaveBeenCalledWith('https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2')
+    expect(openUrl).toHaveBeenCalledWith('https://github.com/1048929690qq/NiubiPlayer/releases/tag/v1.2.2')
   })
 
   it('emits permission guidance notice when Android requires unknown-source approval', async () => {
@@ -186,13 +186,13 @@ describe('createMobileUpdater', () => {
         tag_name: 'v1.2.2',
         draft: false,
         prerelease: false,
-        html_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2',
+        html_url: 'https://github.com/1048929690qq/NiubiPlayer/releases/tag/v1.2.2',
         assets: [{
-          name: 'Panda-Android-1.2.2.apk',
+          name: '牛逼播放器-Android-1.2.2.apk',
           state: 'uploaded',
           size: 1_000_000,
           digest: `sha256:${SHA_A}`,
-          browser_download_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.2/Panda-Android-1.2.2.apk',
+          browser_download_url: 'https://github.com/1048929690qq/NiubiPlayer/releases/download/v1.2.2/牛逼播放器-Android-1.2.2.apk',
         }],
       },
     ]))
@@ -230,13 +230,13 @@ describe('createMobileUpdater', () => {
         tag_name: 'v1.2.2',
         draft: false,
         prerelease: false,
-        html_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2',
+        html_url: 'https://github.com/1048929690qq/NiubiPlayer/releases/tag/v1.2.2',
         assets: [{
           name: 'Panda-iOS-1.2.2-unsigned.ipa',
           state: 'uploaded',
           size: 3_500_000,
           digest: `sha256:${SHA_B}`,
-          browser_download_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.2/Panda-iOS-1.2.2-unsigned.ipa',
+          browser_download_url: 'https://github.com/1048929690qq/NiubiPlayer/releases/download/v1.2.2/Panda-iOS-1.2.2-unsigned.ipa',
         }],
       },
     ]))
@@ -258,13 +258,13 @@ describe('createMobileUpdater', () => {
       canOpenReleases: true,
       canDownload: true,
       size: 3_500_000,
-      releaseUrl: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2',
+      releaseUrl: 'https://github.com/1048929690qq/NiubiPlayer/releases/tag/v1.2.2',
     })
 
     const ready = await updater.downloadUpdate()
     expect(ready).toBe(false)
     expect(openUrl).toHaveBeenCalledWith(
-      'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.2/Panda-iOS-1.2.2-unsigned.ipa',
+      'https://github.com/1048929690qq/NiubiPlayer/releases/download/v1.2.2/Panda-iOS-1.2.2-unsigned.ipa',
     )
     expect(localFetch).not.toHaveBeenCalled()
   })
@@ -275,13 +275,13 @@ describe('createMobileUpdater', () => {
         tag_name: 'v1.2.2',
         draft: false,
         prerelease: false,
-        html_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2',
+        html_url: 'https://github.com/1048929690qq/NiubiPlayer/releases/tag/v1.2.2',
         assets: [{
-          name: 'Panda-Android-1.2.2.apk',
+          name: '牛逼播放器-Android-1.2.2.apk',
           state: 'uploaded',
           size: 4_000_000,
           digest: `sha256:${SHA_A}`,
-          browser_download_url: 'https://evil.example.com/Panda-Android-1.2.2.apk',
+          browser_download_url: 'https://evil.example.com/牛逼播放器-Android-1.2.2.apk',
         }],
       },
     ])
@@ -307,16 +307,16 @@ describe('createMobileUpdater', () => {
   it('falls back to the CDN manifest when the GitHub API is rate limited', async () => {
     const manifest = {
       version: '1.2.21',
-      url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.21/Panda-Android-1.2.21.apk',
+      url: 'https://github.com/1048929690qq/NiubiPlayer/releases/download/v1.2.21/牛逼播放器-Android-1.2.21.apk',
       size: 4_200_000,
       sha256: SHA_B,
       notes: '修复若干问题',
       publishedAt: '2026-12-28T08:00:00Z',
-      releaseUrl: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.21',
+      releaseUrl: 'https://github.com/1048929690qq/NiubiPlayer/releases/tag/v1.2.21',
     }
     const fetchUpstream = vi.fn(async (url: string) => {
       if (url.startsWith('https://api.github.com/')) return jsonUpstream({ message: 'API rate limit exceeded' }, url, 403)
-      if (url === 'https://cdn.jsdelivr.net/gh/1048929690qq/PandaTv-Update@main/update.json') return jsonUpstream(manifest, url, 200)
+      if (url === 'https://cdn.jsdelivr.net/gh/1048929690qq/NiubiPlayer@main/update.json') return jsonUpstream(manifest, url, 200)
       throw new Error('unexpected url')
     })
     const updater = createMobileUpdater({
@@ -335,14 +335,14 @@ describe('createMobileUpdater', () => {
       size: 4_200_000,
       notes: '修复若干问题',
       publishedAt: '2026-12-28T08:00:00Z',
-      releaseUrl: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.21',
+      releaseUrl: 'https://github.com/1048929690qq/NiubiPlayer/releases/tag/v1.2.21',
     })
     expect(fetchUpstream).toHaveBeenCalledWith(
-      'https://api.github.com/repos/1048929690qq/PandaTv-Update/releases?per_page=30&page=1',
+      'https://api.github.com/repos/1048929690qq/NiubiPlayer/releases?per_page=30&page=1',
       expect.anything(),
     )
     expect(fetchUpstream).toHaveBeenCalledWith(
-      'https://cdn.jsdelivr.net/gh/1048929690qq/PandaTv-Update@main/update.json',
+      'https://cdn.jsdelivr.net/gh/1048929690qq/NiubiPlayer@main/update.json',
       expect.anything(),
     )
   })
@@ -350,18 +350,18 @@ describe('createMobileUpdater', () => {
   it('picks the freshest manifest when CDN mirrors disagree', async () => {
     const stale = {
       version: '1.2.21',
-      url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.21/Panda-Android-1.2.21.apk',
+      url: 'https://github.com/1048929690qq/NiubiPlayer/releases/download/v1.2.21/牛逼播放器-Android-1.2.21.apk',
       size: 4_100_000,
       sha256: SHA_A,
       publishedAt: '2026-12-28T07:00:00Z',
     }
     const fresh = {
       version: '1.2.21',
-      url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.21/Panda-Android-1.2.21.apk',
+      url: 'https://github.com/1048929690qq/NiubiPlayer/releases/download/v1.2.21/牛逼播放器-Android-1.2.21.apk',
       size: 4_200_000,
       sha256: SHA_B,
       publishedAt: '2026-12-28T08:30:00Z',
-      releaseUrl: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.21',
+      releaseUrl: 'https://github.com/1048929690qq/NiubiPlayer/releases/tag/v1.2.21',
     }
     const fetchUpstream = vi.fn(async (url: string) => {
       if (url.startsWith('https://api.github.com/')) return jsonUpstream({ message: 'API rate limit exceeded' }, url, 403)
@@ -378,5 +378,42 @@ describe('createMobileUpdater', () => {
 
     const checked = await updater.checkUpdate()
     expect(checked).toMatchObject({ status: 'available', version: '1.2.21', size: 4_200_000 })
+  })
+
+  it('accepts percent-encoded Chinese asset URLs from the public releases API', async () => {
+    const assetName = '牛逼播放器-Android-1.2.22.apk'
+    const encodedUrl = `https://github.com/1048929690qq/NiubiPlayer/releases/download/v1.2.22/${encodeURIComponent(assetName)}`
+    const fetchUpstream = vi.fn(async (url: string) => {
+      if (url.startsWith('https://api.github.com/repos/1048929690qq/NiubiPlayer/releases')) {
+        return jsonUpstream([
+          {
+            tag_name: 'v1.2.22',
+            html_url: 'https://github.com/1048929690qq/NiubiPlayer/releases/tag/v1.2.22',
+            body: '更新库与安装包统一为牛逼播放器',
+            published_at: '2026-12-28T09:00:00Z',
+            assets: [{ name: assetName, state: 'uploaded', size: 4_135_714, digest: `sha256:${SHA_B}`, browser_download_url: encodedUrl }],
+          },
+        ], url, 200)
+      }
+      throw new Error('unexpected url')
+    })
+    const updater = createMobileUpdater({
+      getConfig: () => makeConfig('android', '1.2.21'),
+      fetchUpstream,
+      openUrl: vi.fn().mockResolvedValue(undefined),
+      sleep: async () => {},
+    })
+
+    const checked = await updater.checkUpdate()
+    expect(checked).toEqual({
+      status: 'available',
+      version: '1.2.22',
+      canOpenReleases: true,
+      canDownload: true,
+      size: 4_135_714,
+      notes: '更新库与安装包统一为牛逼播放器',
+      publishedAt: '2026-12-28T09:00:00Z',
+      releaseUrl: 'https://github.com/1048929690qq/NiubiPlayer/releases/tag/v1.2.22',
+    })
   })
 })

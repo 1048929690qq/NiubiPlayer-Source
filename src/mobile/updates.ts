@@ -3,8 +3,8 @@ import { extra } from '../copy.extra'
 import type { AppNotice, MobilePlatform, UpdateDownloadProgress, UpdateResult } from '../shared/api'
 import { getNativeConfigSync, nativeAction, proxyFetch, type NativeHostConfig, type ProxyFetchOptions, type ProxyFetchResult } from './native-bridge'
 
-/** Public update repository that hosts the Android APK releases. */
-const UPDATE_REPO_SLUG = '1048929690qq/PandaTv-Update'
+/** Public update repository of 牛逼播放器 that hosts the Android APK releases. */
+const UPDATE_REPO_SLUG = '1048929690qq/NiubiPlayer'
 export const RELEASES_PAGE = `https://github.com/${UPDATE_REPO_SLUG}/releases/latest`
 const REPOSITORY = `https://github.com/${UPDATE_REPO_SLUG}`
 const RELEASES_API = `https://api.github.com/repos/${UPDATE_REPO_SLUG}/releases`
@@ -23,8 +23,8 @@ const MAX_PAGES = 5
 const MAX_NOTES_LENGTH = 1200
 const RELEASE_TAG = /^[a-z0-9][a-z0-9._-]{0,127}$/i
 const VERSION = /^v?(\d{1,6}\.\d{1,6}\.\d{1,6})$/
-// Release assets published for the desktop-branded build or the renamed player are both accepted.
-const ANDROID_APK = /^(?:Panda|NiuBi|Niubi|牛逼播放器)[-_]?Android-(\d{1,6}\.\d{1,6}\.\d{1,6})\.apk$/i
+// Release assets published for the renamed player (and the legacy desktop-branded builds) are both accepted.
+const ANDROID_APK = /^(?:牛逼播放器|NiubiPlayer|NiuBi|Niubi)[-_]?Android-(\d{1,6}\.\d{1,6}\.\d{1,6})\.apk$/i
 const IOS_IPA = /^Panda-iOS-(\d{1,6}\.\d{1,6}\.\d{1,6})-unsigned\.ipa$/
 const ASSET_DIGEST = /^sha256:([0-9a-f]{64})$/i
 const SHA256_HEX = /^[0-9a-f]{64}$/i
@@ -170,6 +170,18 @@ function isHttpsUrl(raw: unknown): raw is string {
   }
 }
 
+/** Compares two URLs after decoding percent-escapes so Chinese asset names match either form. */
+function sameUrl(a: string, b: string): boolean {
+  const decode = (value: string) => {
+    try {
+      return decodeURIComponent(value)
+    } catch {
+      return value
+    }
+  }
+  return decode(a) === decode(b)
+}
+
 function releasePageUrl(release: GitHubRelease, tag: string): string {
   const prefix = `${REPOSITORY}/releases/tag/`
   if (typeof release.html_url === 'string' && release.html_url.startsWith(prefix)) {
@@ -216,8 +228,9 @@ function selectHighestAsset(
       if (strictRepository) {
         if (!releaseTag) continue
         const expectedUrl = `${REPOSITORY}/releases/download/${releaseTag}/${asset.name}`
-        if (asset.browser_download_url !== expectedUrl) continue
-        downloadUrl = expectedUrl
+        // Asset names contain Chinese characters, so GitHub returns a percent-encoded download URL.
+        if (typeof asset.browser_download_url !== 'string' || !sameUrl(asset.browser_download_url, expectedUrl)) continue
+        downloadUrl = asset.browser_download_url
       } else {
         if (!isHttpsUrl(asset.browser_download_url)) continue
         downloadUrl = asset.browser_download_url
@@ -249,7 +262,7 @@ function parseManifest(parsed: unknown): MobileUpdateAsset | undefined {
   const shaRaw = typeof obj.sha256 === 'string' ? obj.sha256 : typeof obj.digest === 'string' ? obj.digest : ''
   const sha256 = shaRaw.trim().replace(/^sha256:/i, '')
   const size = typeof obj.size === 'number' && Number.isFinite(obj.size) && obj.size > 0 ? Math.floor(obj.size) : 0
-  let name = `Panda-Android-${version}.apk`
+  let name = `NiubiPlayer-Android-${version}.apk`
   try {
     const segment = new URL(url).pathname.split('/').filter(Boolean).pop()
     if (segment) name = decodeURIComponent(segment)
@@ -318,7 +331,7 @@ export function createMobileUpdater(deps: MobileUpdaterDeps = {}): MobileUpdater
       const url = `${RELEASES_API}?per_page=${PAGE_SIZE}&page=${page}`
       const parsed = await fetchJson(url, {
         accept: 'application/vnd.github+json',
-        agent: `PandaMobile/${version}`,
+        agent: `NiubiPlayer/${version}`,
         expectOrigin: RELEASES_API_ORIGIN,
       })
       if (!Array.isArray(parsed)) throw new Error('Invalid release payload')
@@ -331,7 +344,7 @@ export function createMobileUpdater(deps: MobileUpdaterDeps = {}): MobileUpdater
   const fetchCustomFeed = async (source: string, version: string): Promise<MobileUpdateAsset | undefined> => {
     const parsed = await fetchJson(source, {
       accept: 'application/json, application/vnd.github+json',
-      agent: `PandaMobile/${version}`,
+      agent: `NiubiPlayer/${version}`,
     })
     if (Array.isArray(parsed)) return selectHighestAsset(parsed as GitHubRelease[], getConfig().platform, undefined, false)
     return parseManifest(parsed)
@@ -340,7 +353,7 @@ export function createMobileUpdater(deps: MobileUpdaterDeps = {}): MobileUpdater
   const fetchDefaultManifest = async (version: string): Promise<MobileUpdateAsset | undefined> => {
     const results = await Promise.all(MANIFEST_MIRRORS.map(async url => {
       try {
-        const parsed = await fetchJson(url, { accept: 'application/json', agent: `PandaMobile/${version}`, timeoutMs: 6000 })
+        const parsed = await fetchJson(url, { accept: 'application/json', agent: `NiubiPlayer/${version}`, timeoutMs: 6000 })
         const asset = parseManifest(parsed)
         // The APK must carry a digest so the native installer can verify it before installing.
         return asset?.sha256 ? asset : undefined

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * 把安卓安装包发布到 GitHub 更新库（默认 1048929690qq/PandaTv-Update）。
+ * 把安卓安装包发布到 GitHub 更新库（默认 1048929690qq/NiubiPlayer，显示名“牛逼播放器”）。
  *
  * 发布内容：
- *   1. GitHub Release（tag 形如 v1.2.21），附带资产 Panda-Android-1.2.21.apk
+ *   1. GitHub Release（tag 形如 v1.2.22），附带资产 NiubiPlayer-Android-1.2.22.apk（GitHub 资产名不支持中文，用 NiubiPlayer 即“牛逼播放器”）
  *   2. 仓库根目录 update.json（版本清单，供“自定义更新源”或镜像使用）
  *
  * 用法（在项目根目录）：
@@ -11,6 +11,7 @@
  *   npm run release:android -- --build           # 先构建（bundle + Release APK）再发布
  *   npm run release:android -- --notes "修复了 xxx"
  *   npm run release:android -- --notes-file notes.md
+ *   npm run release:android -- --force           # 覆盖同版本已发布的安装包（不推荐）
  *
  * 发布前先在 versions.json 把 android.version 和 android.versionCode 调大，
  * 这样已安装旧版的用户打开 App → 设置 → 软件更新，就会看到新版本并下载安装。
@@ -29,7 +30,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const APK_PATH = join(ROOT, 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk')
 const VERSIONS_PATH = join(ROOT, 'versions.json')
 const UPDATES_SRC = join(ROOT, 'src', 'mobile', 'updates.ts')
-const USER_AGENT = 'panda-android-release'
+const USER_AGENT = 'niubi-android-release'
 
 function parseArgs(argv) {
   const args = { build: false, notes: undefined, notesFile: undefined, apk: undefined, force: false, help: false }
@@ -196,29 +197,31 @@ async function putFile(api, owner, repo, path, content, message) {
 function readmeText(slug) {
   return `# 牛逼播放器 · 安卓更新库
 
-这个仓库只做一件事：存放 **牛逼播放器（PandaTv）安卓端安装包与版本信息**。
+这个仓库只做一件事：存放 **牛逼播放器安卓端安装包与版本信息**。不包含 App 源码。
 安装过 App 的用户不需要重新下载安装包：打开 App →「设置」→「软件更新」→「检查更新」，即可下载并安装最新版（启动时也会静默自动检查，每 12 小时最多一次）。
 
 ## 目录说明
 
-- **Releases**：每个版本一个 Release（标签形如 \`v1.2.21\`），资产文件固定命名为 \`Panda-Android-<版本号>.apk\`。
+- **Releases**：每个版本一个 Release（标签形如 \`v1.2.22\`），资产文件固定命名为 \`NiubiPlayer-Android-<版本号>.apk\`（GitHub 资产名不支持中文，NiubiPlayer 即“牛逼播放器”）。
 - **update.json**：最新版本的清单文件（版本号、下载地址、大小、SHA-256、更新说明），可用于「自定义更新源」或镜像加速。
 
 ## 发布新版本（维护者）
 
 在源码项目中：
 
-1. 修改 \`versions.json\`，把 \`android.version\` 和 \`android.versionCode\` 调大（例如 1.2.21 / 21）。
-2. 运行 \`npm run release:android -- --build --notes "本次更新说明"\`，脚本会自动构建并上传到本仓库的 Releases，同时刷新 \`update.json\`。
+1. 修改 \`versions.json\`，把 \`android.version\` 和 \`android.versionCode\` 调大（例如 1.2.22 / 22）。
+2. 运行 \`npm run release:android -- --build --notes-file release-notes/android-<版本号>.md\`，脚本会自动构建并上传到本仓库的 Releases，同时刷新 \`update.json\`。
 
 完成后再打开 App 检查更新，就能收到新版本。
+
+仓库地址：https://github.com/${slug}
 `
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2))
   if (args.help) {
-    console.log('用法：npm run release:android -- [--build] [--notes "更新说明"] [--notes-file 文件] [--apk 路径]')
+    console.log('用法：npm run release:android -- [--build] [--notes "更新说明"] [--notes-file 文件] [--apk 路径] [--force]')
     return
   }
   const { owner, repo } = readRepoSlug()
@@ -233,7 +236,7 @@ async function main() {
   const buffer = readFileSync(apkPath)
   const size = buffer.length
   const sha256 = createHash('sha256').update(buffer).digest('hex')
-  const assetName = `Panda-Android-${version}.apk`
+  const assetName = `NiubiPlayer-Android-${version}.apk`
   const tag = `v${version}`
   const downloadUrl = `https://github.com/${owner}/${repo}/releases/download/${tag}/${assetName}`
   const releaseUrl = `https://github.com/${owner}/${repo}/releases/tag/${tag}`
