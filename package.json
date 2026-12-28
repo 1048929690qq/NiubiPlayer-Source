@@ -21,6 +21,7 @@
     "build:mobile": "npm run versions:sync && node scripts/mobile-bundle.mjs prepare && vite build --config vite.mobile.config.ts && node scripts/mobile-bundle.mjs stamp && node scripts/check-bundles.mjs mobile",
     "build:tvbox": "vite build --config vite.tvbox.config.ts && node scripts/check-bundles.mjs tv",
     "sync:mobile:android": "node scripts/mobile-bundle.mjs sync android",
+    "release:android": "node scripts/publish-android-update.mjs",
     "sync:mobile:ios": "node scripts/mobile-bundle.mjs sync ios",
     "preview": "electron-vite preview",
     "pack": "npm run build && electron-builder --dir",

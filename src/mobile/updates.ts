@@ -3,10 +3,21 @@ import { extra } from '../copy.extra'
 import type { AppNotice, MobilePlatform, UpdateDownloadProgress, UpdateResult } from '../shared/api'
 import { getNativeConfigSync, nativeAction, proxyFetch, type NativeHostConfig, type ProxyFetchOptions, type ProxyFetchResult } from './native-bridge'
 
-export const RELEASES_PAGE = 'https://github.com/7788dev/PandaTv/releases/latest'
-const REPOSITORY = 'https://github.com/7788dev/PandaTv'
-const RELEASES_API = 'https://api.github.com/repos/7788dev/PandaTv/releases'
+/** Public update repository that hosts the Android APK releases. */
+const UPDATE_REPO_SLUG = '1048929690qq/PandaTv-Update'
+export const RELEASES_PAGE = `https://github.com/${UPDATE_REPO_SLUG}/releases/latest`
+const REPOSITORY = `https://github.com/${UPDATE_REPO_SLUG}`
+const RELEASES_API = `https://api.github.com/repos/${UPDATE_REPO_SLUG}/releases`
 const RELEASES_API_ORIGIN = 'https://api.github.com'
+/**
+ * Unauthenticated GitHub API calls are limited to 60 requests per hour per IP, which shared
+ * networks exhaust quickly. When that happens the update check falls back to the version manifest
+ * (`update.json`, refreshed on every release by scripts/publish-android-update.mjs) on CDNs.
+ */
+const MANIFEST_MIRRORS = [
+  `https://cdn.jsdelivr.net/gh/${UPDATE_REPO_SLUG}@main/update.json`,
+  `https://raw.githubusercontent.com/${UPDATE_REPO_SLUG}/main/update.json`,
+]
 const PAGE_SIZE = 30
 const MAX_PAGES = 5
 const MAX_NOTES_LENGTH = 1200
@@ -285,11 +296,11 @@ export function createMobileUpdater(deps: MobileUpdaterDeps = {}): MobileUpdater
   let pendingAsset: MobileUpdateAsset | undefined
   let latestReleaseUrl: string | undefined
 
-  const fetchJson = async (url: string, config: { accept: string; agent: string; expectOrigin?: string }): Promise<unknown> => {
+  const fetchJson = async (url: string, config: { accept: string; agent: string; expectOrigin?: string; timeoutMs?: number }): Promise<unknown> => {
     let lastError: unknown
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await fetchUpstream(url, { headers: { Accept: config.accept, 'User-Agent': config.agent }, timeoutMs: 8500 })
+        const res = await fetchUpstream(url, { headers: { Accept: config.accept, 'User-Agent': config.agent }, timeoutMs: config.timeoutMs ?? 8500 })
         if (res.status < 200 || res.status >= 300) throw new Error(`HTTP ${res.status}`)
         if (config.expectOrigin && new URL(res.url).origin !== config.expectOrigin) throw new Error('Unexpected response origin')
         return JSON.parse(res.text) as unknown
@@ -326,12 +337,47 @@ export function createMobileUpdater(deps: MobileUpdaterDeps = {}): MobileUpdater
     return parseManifest(parsed)
   }
 
+  const fetchDefaultManifest = async (version: string): Promise<MobileUpdateAsset | undefined> => {
+    const results = await Promise.all(MANIFEST_MIRRORS.map(async url => {
+      try {
+        const parsed = await fetchJson(url, { accept: 'application/json', agent: `PandaMobile/${version}`, timeoutMs: 6000 })
+        const asset = parseManifest(parsed)
+        // The APK must carry a digest so the native installer can verify it before installing.
+        return asset?.sha256 ? asset : undefined
+      } catch {
+        return undefined
+      }
+    }))
+    // Mirrors refresh at different speeds; the newest publishedAt wins so a lagging CDN cannot hide a release.
+    let best: MobileUpdateAsset | undefined
+    for (const asset of results) {
+      if (!asset) continue
+      if (!best) {
+        best = asset
+        continue
+      }
+      const candidate = asset.publishedAt ? Date.parse(asset.publishedAt) : Number.NaN
+      const incumbent = best.publishedAt ? Date.parse(best.publishedAt) : Number.NaN
+      if (Number.isFinite(candidate) && (!Number.isFinite(incumbent) || candidate > incumbent)) best = asset
+    }
+    return best
+  }
+
   const checkUpdate = async (): Promise<UpdateResult> => {
     const cfg = getConfig()
     const prefs = readUpdatePrefs()
     let latest: MobileUpdateAsset | undefined
     try {
-      latest = prefs.source ? await fetchCustomFeed(prefs.source, cfg.version) : await fetchDefaultReleases(cfg.version)
+      if (prefs.source) {
+        latest = await fetchCustomFeed(prefs.source, cfg.version)
+      } else {
+        try {
+          latest = await fetchDefaultReleases(cfg.version)
+        } catch (apiError) {
+          latest = await fetchDefaultManifest(cfg.version)
+          if (latest === undefined) throw apiError
+        }
+      }
     } catch (error) {
       const reason = describeUpdateError(error)
       throw new Error(reason ? fmt(extra.updateFailedReason, { reason }) : extra.updateFailed)

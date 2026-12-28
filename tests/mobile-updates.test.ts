@@ -8,7 +8,7 @@ import type { AppNotice, MobilePlatform, UpdateDownloadProgress } from '../src/s
 const SHA_A = 'a'.repeat(64)
 const SHA_B = 'b'.repeat(64)
 
-function jsonUpstream(data: unknown, url = 'https://api.github.com/repos/7788dev/PandaTv/releases?per_page=30&page=1', status = 200): ProxyFetchResult {
+function jsonUpstream(data: unknown, url = 'https://api.github.com/repos/1048929690qq/PandaTv-Update/releases?per_page=30&page=1', status = 200): ProxyFetchResult {
   const text = JSON.stringify(data)
   return {
     status,
@@ -83,34 +83,34 @@ describe('createMobileUpdater', () => {
         tag_name: 'v1.2.3-rc1',
         draft: false,
         prerelease: true,
-        html_url: 'https://github.com/7788dev/PandaTv/releases/tag/v1.2.3-rc1',
+        html_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.3-rc1',
         assets: [{
           name: 'Panda-Android-1.2.3.apk',
           state: 'uploaded',
           size: 5_000_000,
           digest: `sha256:${SHA_B}`,
-          browser_download_url: 'https://github.com/7788dev/PandaTv/releases/download/v1.2.3-rc1/Panda-Android-1.2.3.apk',
+          browser_download_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.3-rc1/Panda-Android-1.2.3.apk',
         }],
       },
       {
         tag_name: 'v1.2.2',
         draft: false,
         prerelease: false,
-        html_url: 'https://github.com/7788dev/PandaTv/releases/tag/v1.2.2',
+        html_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2',
         assets: [
           {
             name: 'Panda-Android-1.2.2.apk',
             state: 'uploaded',
             size: 4_000_000,
             digest: `sha256:${SHA_A}`,
-            browser_download_url: 'https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk',
+            browser_download_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.2/Panda-Android-1.2.2.apk',
           },
           {
             name: 'Panda-iOS-1.2.2-unsigned.ipa',
             state: 'uploaded',
             size: 3_000_000,
             digest: `sha256:${SHA_B}`,
-            browser_download_url: 'https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-iOS-1.2.2-unsigned.ipa',
+            browser_download_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.2/Panda-iOS-1.2.2-unsigned.ipa',
           },
         ],
       },
@@ -123,9 +123,10 @@ describe('createMobileUpdater', () => {
         const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>
         expect(body).toEqual({
           name: 'Panda-Android-1.2.2.apk',
-          url: 'https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk',
+          url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.2/Panda-Android-1.2.2.apk',
           size: 4_000_000,
           sha256: SHA_A,
+          version: '1.2.2',
         })
         return new Response(JSON.stringify({ status: 'downloading', transferred: 0, total: 4_000_000 }), { status: 200 })
       }
@@ -158,6 +159,8 @@ describe('createMobileUpdater', () => {
       version: '1.2.2',
       canOpenReleases: true,
       canDownload: true,
+      size: 4_000_000,
+      releaseUrl: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2',
     })
 
     const progress: UpdateDownloadProgress[] = []
@@ -174,7 +177,7 @@ describe('createMobileUpdater', () => {
     expect(notices).toEqual([])
 
     await updater.openReleases()
-    expect(openUrl).toHaveBeenCalledWith('https://github.com/7788dev/PandaTv/releases/tag/v1.2.2')
+    expect(openUrl).toHaveBeenCalledWith('https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2')
   })
 
   it('emits permission guidance notice when Android requires unknown-source approval', async () => {
@@ -183,13 +186,13 @@ describe('createMobileUpdater', () => {
         tag_name: 'v1.2.2',
         draft: false,
         prerelease: false,
-        html_url: 'https://github.com/7788dev/PandaTv/releases/tag/v1.2.2',
+        html_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2',
         assets: [{
           name: 'Panda-Android-1.2.2.apk',
           state: 'uploaded',
           size: 1_000_000,
           digest: `sha256:${SHA_A}`,
-          browser_download_url: 'https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk',
+          browser_download_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.2/Panda-Android-1.2.2.apk',
         }],
       },
     ]))
@@ -227,13 +230,13 @@ describe('createMobileUpdater', () => {
         tag_name: 'v1.2.2',
         draft: false,
         prerelease: false,
-        html_url: 'https://github.com/7788dev/PandaTv/releases/tag/v1.2.2',
+        html_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2',
         assets: [{
           name: 'Panda-iOS-1.2.2-unsigned.ipa',
           state: 'uploaded',
           size: 3_500_000,
           digest: `sha256:${SHA_B}`,
-          browser_download_url: 'https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-iOS-1.2.2-unsigned.ipa',
+          browser_download_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.2/Panda-iOS-1.2.2-unsigned.ipa',
         }],
       },
     ]))
@@ -254,12 +257,14 @@ describe('createMobileUpdater', () => {
       version: '1.2.2',
       canOpenReleases: true,
       canDownload: true,
+      size: 3_500_000,
+      releaseUrl: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2',
     })
 
     const ready = await updater.downloadUpdate()
     expect(ready).toBe(false)
     expect(openUrl).toHaveBeenCalledWith(
-      'https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-iOS-1.2.2-unsigned.ipa',
+      'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.2/Panda-iOS-1.2.2-unsigned.ipa',
     )
     expect(localFetch).not.toHaveBeenCalled()
   })
@@ -270,7 +275,7 @@ describe('createMobileUpdater', () => {
         tag_name: 'v1.2.2',
         draft: false,
         prerelease: false,
-        html_url: 'https://github.com/7788dev/PandaTv/releases/tag/v1.2.2',
+        html_url: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.2',
         assets: [{
           name: 'Panda-Android-1.2.2.apk',
           state: 'uploaded',
@@ -297,5 +302,81 @@ describe('createMobileUpdater', () => {
       sleep: async () => {},
     })
     await expect(failing.checkUpdate()).rejects.toThrow(extra.updateFailed)
+  })
+
+  it('falls back to the CDN manifest when the GitHub API is rate limited', async () => {
+    const manifest = {
+      version: '1.2.21',
+      url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.21/Panda-Android-1.2.21.apk',
+      size: 4_200_000,
+      sha256: SHA_B,
+      notes: '修复若干问题',
+      publishedAt: '2026-12-28T08:00:00Z',
+      releaseUrl: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.21',
+    }
+    const fetchUpstream = vi.fn(async (url: string) => {
+      if (url.startsWith('https://api.github.com/')) return jsonUpstream({ message: 'API rate limit exceeded' }, url, 403)
+      if (url === 'https://cdn.jsdelivr.net/gh/1048929690qq/PandaTv-Update@main/update.json') return jsonUpstream(manifest, url, 200)
+      throw new Error('unexpected url')
+    })
+    const updater = createMobileUpdater({
+      getConfig: () => makeConfig('android', '1.2.20'),
+      fetchUpstream,
+      openUrl: vi.fn().mockResolvedValue(undefined),
+      sleep: async () => {},
+    })
+
+    const checked = await updater.checkUpdate()
+    expect(checked).toEqual({
+      status: 'available',
+      version: '1.2.21',
+      canOpenReleases: true,
+      canDownload: true,
+      size: 4_200_000,
+      notes: '修复若干问题',
+      publishedAt: '2026-12-28T08:00:00Z',
+      releaseUrl: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.21',
+    })
+    expect(fetchUpstream).toHaveBeenCalledWith(
+      'https://api.github.com/repos/1048929690qq/PandaTv-Update/releases?per_page=30&page=1',
+      expect.anything(),
+    )
+    expect(fetchUpstream).toHaveBeenCalledWith(
+      'https://cdn.jsdelivr.net/gh/1048929690qq/PandaTv-Update@main/update.json',
+      expect.anything(),
+    )
+  })
+
+  it('picks the freshest manifest when CDN mirrors disagree', async () => {
+    const stale = {
+      version: '1.2.21',
+      url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.21/Panda-Android-1.2.21.apk',
+      size: 4_100_000,
+      sha256: SHA_A,
+      publishedAt: '2026-12-28T07:00:00Z',
+    }
+    const fresh = {
+      version: '1.2.21',
+      url: 'https://github.com/1048929690qq/PandaTv-Update/releases/download/v1.2.21/Panda-Android-1.2.21.apk',
+      size: 4_200_000,
+      sha256: SHA_B,
+      publishedAt: '2026-12-28T08:30:00Z',
+      releaseUrl: 'https://github.com/1048929690qq/PandaTv-Update/releases/tag/v1.2.21',
+    }
+    const fetchUpstream = vi.fn(async (url: string) => {
+      if (url.startsWith('https://api.github.com/')) return jsonUpstream({ message: 'API rate limit exceeded' }, url, 403)
+      if (url.startsWith('https://cdn.jsdelivr.net/')) return jsonUpstream(stale, url, 200)
+      if (url.startsWith('https://raw.githubusercontent.com/')) return jsonUpstream(fresh, url, 200)
+      throw new Error('unexpected url')
+    })
+    const updater = createMobileUpdater({
+      getConfig: () => makeConfig('android', '1.2.20'),
+      fetchUpstream,
+      openUrl: vi.fn().mockResolvedValue(undefined),
+      sleep: async () => {},
+    })
+
+    const checked = await updater.checkUpdate()
+    expect(checked).toMatchObject({ status: 'available', version: '1.2.21', size: 4_200_000 })
   })
 })

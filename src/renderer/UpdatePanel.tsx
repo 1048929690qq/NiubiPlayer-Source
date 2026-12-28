@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { fmt, t } from '../contract/copy'
 import type { UpdateResult } from '../shared/api'
 import { extra } from '../copy.extra'
@@ -172,7 +173,7 @@ export function AndroidUpdateSettings() {
       </div>
       <div className="setrow__side"><button type="button" className="btn btn--sm" onClick={openSource}>{extra.updateSourceEdit}</button></div>
     </div>
-    {sourceOpen && <div className="update-source-layer" role="presentation" onClick={event => { if (event.target === event.currentTarget) closeSource() }}>
+    {sourceOpen && createPortal(<div className="update-source-layer" role="presentation" onClick={event => { if (event.target === event.currentTarget) closeSource() }}>
       <div className="update-source-sheet" role="dialog" aria-modal="true" aria-label={extra.updateSourceDialogTitle}>
         <header className="update-source-sheet__head">
           <h3 className="update-source-sheet__title">{extra.updateSourceDialogTitle}</h3>
@@ -189,6 +190,6 @@ export function AndroidUpdateSettings() {
           <button type="button" className="btn btn--primary btn--sm" onClick={saveSource}>{extra.updateSourceSave}</button>
         </div>
       </div>
-    </div>}
+    </div>, document.querySelector('.app') ?? document.body)}
   </section>
 }
