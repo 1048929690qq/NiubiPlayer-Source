@@ -1,0 +1,2154 @@
+/* ════════════════════════════════════════════════════════════════════
+   Panda · Android Phone 界面（竖屏）
+   面向主流影音 App 的观感与手感：通栏底栏、大圆角主视觉、胶囊搜索、
+   统一按压反馈、前进/返回滑动转场。仅作用于 Android 手机竖屏。
+   本文件为无层样式（unlayered），在 index.css 中最后引入以覆盖 mobile.css。
+   ════════════════════════════════════════════════════════════════════ */
+
+:root[data-mobile][data-platform='android'][data-form-factor='phone'] {
+  --ink-950: #07090d;
+  --ink-900: #12151c;
+  --ink-850: #181c25;
+  --ink-800: #222734;
+  --ink-700: #303646;
+  --ink-rgb: 7 9 13;
+  --bamboo-400: #6ee7b0;
+  --bamboo-rgb: 110 231 176;
+  --c-accent-soft: rgb(var(--bamboo-rgb) / 0.14);
+  --c-scrim: rgb(0 0 0 / 0.62);
+}
+
+:root[data-mobile][data-platform='android'][data-form-factor='phone'][data-bottom-nav] {
+  --bottom-nav-h: calc(58px + var(--sab));
+}
+
+/* ── 1. 基础布局与配色 ─────────────────────────────────────────── */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] {
+  --gutter: 14px;
+  --gap: 10px;
+  --search-row-h: 58px;
+  --channel-row-h: 46px;
+  --shelf-gap: 26px;
+  --fs-display-1: 26px;
+  background:
+    radial-gradient(130% 300px at 12% -60px, rgb(var(--bamboo-rgb) / 0.14), transparent 72%),
+    var(--c-bg);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .page {
+  padding-top: calc(var(--bar-h) + 8px);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'][data-topbar='none'] .page {
+  padding-top: calc(var(--sat) + 14px);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .page--bleed {
+  padding-top: 0;
+}
+
+/* 输入框始终允许系统输入法接管文本选择与光标 */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] input,
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ── 2. 顶栏：胶囊搜索框 + 大字频道导航 ────────────────────────── */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar::before {
+  background: rgb(9 11 16 / 0.94);
+  border-color: transparent;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar[data-scrolled]::before {
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar__row {
+  height: var(--search-row-h);
+  padding-left: max(14px, var(--sal));
+  padding-right: max(14px, var(--sar));
+  gap: 4px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar .search {
+  gap: 4px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar__logo {
+  width: 38px;
+  height: 44px;
+  margin-left: -6px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar__logo img {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 2px 8px rgb(var(--bamboo-rgb) / 0.28));
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar__back {
+  width: 42px;
+  height: 42px;
+  margin-left: -10px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar .field {
+  height: 42px;
+  padding-left: 13px;
+  padding-right: 3px;
+  background: rgb(255 255 255 / 0.075);
+  border-radius: var(--r-full);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.055);
+  transition: background var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar .field:focus-within {
+  background: rgb(255 255 255 / 0.11);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--bamboo-rgb) / 0.72);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar .field__icon {
+  --icon: 19px;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar .field:focus-within .field__icon {
+  color: var(--c-accent);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar .field__input {
+  font-size: 15px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar .field__input::placeholder {
+  font-size: 14px;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar .field__clear {
+  width: 34px;
+  height: 34px;
+  margin-right: 2px;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .search__submit {
+  flex: none;
+  height: 42px;
+  padding: 0 4px 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-accent);
+  white-space: nowrap;
+  border-radius: 12px;
+  touch-action: manipulation;
+  transition: transform var(--dur-1) var(--ease-out), opacity var(--dur-1);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .search__submit:active {
+  transform: scale(0.9);
+  opacity: 0.72;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .search__submit:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 频道导航：大字、加粗、发光短指示条 */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar__tabs {
+  gap: 2px;
+  height: var(--channel-row-h);
+  padding-left: max(10px, var(--sal));
+  padding-right: max(10px, var(--sar));
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar__tab {
+  flex: 1 0 auto;
+  height: 40px;
+  padding-inline: clamp(9px, 2.6vw, 13px);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--c-text-3);
+  border-radius: 12px;
+  transition: color var(--dur-2), transform var(--dur-1) var(--ease-out);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar__tab:active {
+  transform: scale(0.92);
+  opacity: 1;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar__tab[aria-current='page'] {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--c-text);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar__tabs .nav__indicator {
+  bottom: 3px;
+  width: 18px;
+  height: 3px;
+  background: var(--c-accent);
+  border-radius: var(--r-full);
+  box-shadow: 0 0 12px rgb(var(--bamboo-rgb) / 0.75);
+  transform: translateX(calc(var(--x, 0px) + var(--w, 0px) / 2 - 9px));
+  transition: transform var(--dur-3) var(--ease-pop);
+}
+
+/* ── 3. 首页主视觉：大圆角卡片 + 方向感知滑动切换 ──────────────── */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero {
+  --hero-pad: 16px;
+  --hero-play: 46px;
+  margin: 4px 14px 0;
+  transition: transform var(--dur-3) var(--ease-out);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero.skel,
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__card {
+  aspect-ratio: 16 / 10;
+  border-radius: 20px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__card {
+  background: linear-gradient(145deg, #1a2130, var(--c-surface));
+  box-shadow: 0 18px 36px -16px rgb(0 0 0 / 0.78), 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__card::after {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero .hero__slide {
+  opacity: 0;
+  transform: translateX(var(--slide-shift, 0px)) scale(1.045);
+  transition: opacity 420ms var(--ease-out), transform 480ms var(--ease-out);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero[data-dir='next'] .hero__slide {
+  --slide-shift: 30px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero[data-dir='prev'] .hero__slide {
+  --slide-shift: -30px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero .hero__slide[data-active] {
+  z-index: 1;
+  opacity: 1;
+  transform: translateX(var(--drag-x, 0px)) scale(1);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero[data-paused] .hero__slide[data-active] {
+  transition: opacity 420ms var(--ease-out), transform 0s;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__shade {
+  background:
+    linear-gradient(0deg, rgb(4 6 10 / 0.95), rgb(4 6 10 / 0.5) 32%, transparent 64%),
+    linear-gradient(35deg, rgb(4 6 10 / 0.5), transparent 56%);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__title {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__sub {
+  margin-top: 7px;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.86);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__meta > .meta__score {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffcf7a;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__play {
+  width: var(--hero-play);
+  height: var(--hero-play);
+  color: #0a0f15;
+  background: rgb(255 255 255 / 0.96);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.42), 0 0 0 5px rgb(255 255 255 / 0.13);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__card:active .m-hero__play {
+  transform: scale(0.88);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__dot {
+  width: 24px;
+  height: 34px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__dot::before {
+  width: 4px;
+  height: 4px;
+  background: rgb(255 255 255 / 0.5);
+  transition: width var(--dur-2) var(--ease-out), background var(--dur-2);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__dot[data-active]::before {
+  width: 18px;
+  background: rgb(255 255 255 / 0.3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__dot::before,
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero__dot .hero__timer {
+  height: 4px;
+}
+
+/* ── 4. 栏目与卡片 ────────────────────────────────────────────── */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .section {
+  margin-top: var(--shelf-gap);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .section__head {
+  min-height: 26px;
+  margin-bottom: 12px;
+  padding-inline: var(--gutter);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .section__title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .section__title::before {
+  flex: none;
+  width: 4px;
+  height: 16px;
+  content: '';
+  background: linear-gradient(180deg, var(--c-accent), #3ec78e);
+  border-radius: var(--r-full);
+  box-shadow: 0 0 10px rgb(var(--bamboo-rgb) / 0.45);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .section__head .text-btn {
+  gap: 0;
+  height: 30px;
+  padding: 0 5px 0 11px;
+  font-size: 12.5px;
+  color: var(--c-text-2);
+  background: rgb(255 255 255 / 0.06);
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .section__head .text-btn .icon {
+  --icon: 15px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .grid {
+  gap: 18px 10px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .card__link {
+  border-radius: 12px;
+  transition: transform 160ms var(--ease-out);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .card__media {
+  border-radius: 12px;
+  transition: filter 140ms ease-out;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .card__title {
+  margin-top: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.32;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .card__sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .card__score {
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 5px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #ffcf7a;
+  background: rgb(8 10 14 / 0.74);
+  border-radius: 6px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .card__status {
+  bottom: 7px;
+  left: 7px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .card__link:active {
+  opacity: 1;
+  transform: scale(0.955);
+  transition-duration: 90ms;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .card__link:active .card__media {
+  filter: brightness(0.8);
+}
+
+/* 继续观看 / 横向货架 */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .shelf {
+  --card-w: clamp(118px, 32vw, 140px);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .shelf__track {
+  padding-inline: var(--gutter);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .shelf .card__media {
+  border-radius: 12px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-rank__card {
+  margin-inline: var(--gutter);
+  padding: 12px 14px 8px;
+  background: linear-gradient(155deg, #181d27, #10131a);
+  border: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 18px;
+  box-shadow: 0 10px 26px -14px rgb(0 0 0 / 0.7);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-rank__head {
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-rank__tabs {
+  gap: 4px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-rank__tab {
+  height: 36px;
+  padding-inline: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c-text-3);
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-rank__tab[data-active] {
+  font-weight: 700;
+  color: var(--c-text);
+  background: rgb(255 255 255 / 0.1);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-rank__more {
+  height: 34px;
+  padding: 0 4px 0 8px;
+  font-size: 12.5px;
+  color: var(--c-text-2);
+}
+
+/* ── 5. 底部导航：通栏底栏 + 滑动胶囊 ─────────────────────────── */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  gap: 0;
+  max-width: none;
+  height: calc(58px + var(--sab));
+  margin: 0;
+  padding: 0 var(--sar) var(--sab) var(--sal);
+  background: rgb(10 12 17 / 0.97);
+  border-radius: 0;
+  box-shadow: 0 -1px 0 rgb(255 255 255 / 0.07), 0 -10px 30px rgb(0 0 0 / 0.4);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__pill {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  z-index: 0;
+  width: 54px;
+  height: 26px;
+  pointer-events: none;
+  background: rgb(var(--bamboo-rgb) / 0.16);
+  border-radius: var(--r-full);
+  transform: translateX(calc(var(--dock-x, 0px) - 50%));
+  transition: transform 320ms var(--ease-pop);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__item {
+  position: relative;
+  z-index: 1;
+  gap: 1px;
+  height: 58px;
+  padding-top: 3px;
+  color: var(--c-text-3);
+  background: transparent;
+  border-radius: 0;
+  transition: color var(--dur-2), opacity var(--dur-1);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__item[aria-current='page'] {
+  color: var(--c-accent);
+  background: transparent;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 26px;
+  transition: transform 260ms var(--ease-pop);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__icon .icon {
+  --icon: 22px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__item[aria-current='page'] .bottom-nav__icon {
+  transform: translateY(-1px) scale(1.05);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__item:active {
+  opacity: 1;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__item:active .bottom-nav__icon {
+  transform: scale(0.82);
+  transition-duration: 70ms;
+}
+
+/* ── 6. 全屏搜索：系统输入法 + 历史/热搜/联想 ─────────────────── */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .topbar .search__panel {
+  top: calc(var(--search-row-h) + var(--sat));
+  padding: 8px max(14px, var(--sar)) calc(20px + var(--sab)) max(14px, var(--sal));
+  background: linear-gradient(180deg, #0b0e14, var(--c-bg) 240px);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .search__panel[data-open] {
+  animation: android-search-in 260ms var(--ease-out);
+}
+
+@keyframes android-search-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .search__group + .search__group {
+  margin-top: 18px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .search__head {
+  height: 34px;
+  padding-inline: 2px;
+  margin-bottom: 2px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .search__label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-text);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .search__head .text-btn {
+  height: 34px;
+  margin-block: 0;
+  font-size: 12.5px;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .search__chips {
+  gap: 8px;
+  padding: 6px 0 0;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .search__chips .chip {
+  min-height: 34px;
+  height: 34px;
+  padding-inline: 14px;
+  font-size: 13px;
+  color: var(--c-text-2);
+  background: rgb(255 255 255 / 0.065);
+  border: none;
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .search__chips .chip:active {
+  color: var(--c-accent);
+  background: rgb(var(--bamboo-rgb) / 0.15);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .hotlist {
+  gap: 0 16px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .hotlist__item {
+  gap: 10px;
+  height: 46px;
+  padding-inline: 2px 6px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--c-text);
+  border-radius: 10px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .hotlist__item:active {
+  color: var(--c-accent);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .hotlist__rank {
+  width: 22px;
+  font-size: 15px;
+  font-weight: 800;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-4);
+  text-align: left;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .hotlist > :nth-child(1) .hotlist__rank {
+  color: #ff5d3a;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .hotlist > :nth-child(2) .hotlist__rank {
+  color: #ff8a3d;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .hotlist > :nth-child(3) .hotlist__rank {
+  color: #ffbf55;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .hotlist__item:nth-child(n + 3) {
+  border-top: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 0;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .suggest__item {
+  gap: 10px;
+  height: 58px;
+  padding-inline: 2px 6px;
+  font-size: 15px;
+  border-radius: 12px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .suggest__item + .suggest__item {
+  border-top: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 0;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .suggest__item .icon {
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .suggest__poster {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 50px;
+  overflow: hidden;
+  background: var(--c-surface);
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .suggest__poster .img,
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .suggest__poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .suggest__poster .icon {
+  --icon: 18px;
+  display: block;
+  margin: 16px auto 0;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .suggest__text {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--c-text);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .suggest__text mark {
+  font-weight: 800;
+  color: var(--c-accent);
+  background: none;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .suggest__type {
+  flex: none;
+  padding: 3px 7px;
+  font-size: 11.5px;
+  color: var(--c-text-3);
+  background: rgb(255 255 255 / 0.055);
+  border-radius: 7px;
+}
+
+/* ── 7. 搜索结果页 ────────────────────────────────────────────── */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-search-tabs {
+  padding: 0 var(--gutter) 8px;
+  margin-top: -2px;
+  overflow-x: auto;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-search-tabs .tabs {
+  gap: 8px;
+  width: max-content;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-search-tabs .tabs__indicator {
+  display: none;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-search-tabs .tabs__tab {
+  min-width: 56px;
+  height: 34px;
+  padding-inline: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c-text-2);
+  background: rgb(255 255 255 / 0.06);
+  border-radius: var(--r-full);
+  transition: color var(--dur-2), background var(--dur-2), transform var(--dur-1) var(--ease-out);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-search-tabs .tabs__tab:active {
+  transform: scale(0.94);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-search-tabs .tabs__tab[data-active] {
+  font-weight: 700;
+  color: #06130d;
+  background: var(--c-accent);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-search-count {
+  padding: 0 var(--gutter) 12px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .feature {
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  margin: 0 var(--gutter) 18px;
+  background: linear-gradient(150deg, #19202b, #11141b);
+  border: 1px solid rgb(255 255 255 / 0.055);
+  border-radius: 18px;
+  box-shadow: 0 12px 28px -16px rgb(0 0 0 / 0.7);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .feature__poster {
+  border-radius: 10px;
+}
+
+.app[data-mobile][data-form-factor='phone'][data-platform='android'] .feature__title {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.app[data-mobile][data-form-factor='phone'][data-platform='android'] .feature__meta {
+  margin-top: 6px;
+  font-size: 12.5px;
+}
+
+.app[data-mobile][data-form-factor='phone'][data-platform='android'] .feature__tagline {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--c-text-3);
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .feature__actions {
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .feature__actions .btn {
+  height: 34px;
+  padding-inline: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .feature__actions .btn--primary {
+  font-weight: 700;
+  color: #06130d;
+  background: linear-gradient(135deg, var(--c-accent), #3fcb91);
+  border: none;
+}
+
+/* ── 8. 频道页筛选：胶囊分段 + 可清除 ─────────────────────────── */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .filters {
+  gap: 6px;
+  padding-inline: 0;
+  margin-bottom: 16px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .filters__row {
+  gap: 8px;
+  padding-left: var(--gutter);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .filters__label {
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .filters__chips .chip {
+  min-width: 44px;
+  height: 36px;
+  padding: 0 13px;
+  font-size: 13.5px;
+  color: var(--c-text-2);
+  background: rgb(255 255 255 / 0.055);
+  border: none;
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .filters__chips .chip[aria-pressed='true'] {
+  font-weight: 700;
+  color: #06130d;
+  background: var(--c-accent);
+  box-shadow: 0 4px 12px -4px rgb(var(--bamboo-rgb) / 0.55);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .filters__row--sort {
+  gap: 8px;
+  margin: 2px var(--gutter) 8px;
+  padding: 0;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .filters__row--sort .filters__chips {
+  gap: 2px;
+  padding: 3px;
+  background: rgb(255 255 255 / 0.06);
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .filters__row--sort .chip {
+  height: 34px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c-text-2);
+  background: transparent;
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .filters__row--sort .chip[aria-pressed='true'] {
+  font-weight: 700;
+  color: var(--c-text);
+  background: rgb(255 255 255 / 0.13);
+  box-shadow: none;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .filters__clear {
+  display: inline-flex;
+  flex: none;
+  gap: 1px;
+  align-items: center;
+  height: 36px;
+  padding: 0 11px 0 6px;
+  margin-right: var(--gutter);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-accent);
+  background: rgb(var(--bamboo-rgb) / 0.13);
+  border-radius: var(--r-full);
+  animation: android-chip-in 200ms var(--ease-out);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .filters__clear .icon {
+  --icon: 15px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .filters__clear:active {
+  transform: scale(0.92);
+  background: rgb(var(--bamboo-rgb) / 0.22);
+}
+
+@keyframes android-chip-in {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── 9. 我的：片单名片 + 胶囊切换 ─────────────────────────────── */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-hero {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+  margin: 2px var(--gutter) 18px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1b2a28 0%, #141c25 55%, #12151c 100%);
+  border: 1px solid rgb(var(--bamboo-rgb) / 0.16);
+  border-radius: 20px;
+  box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.8);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-hero__glow {
+  position: absolute;
+  top: -46px;
+  right: -30px;
+  width: 160px;
+  height: 160px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgb(var(--bamboo-rgb) / 0.32), transparent 68%);
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-hero__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  background: rgb(255 255 255 / 0.1);
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 6px 16px -6px rgb(0 0 0 / 0.5);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-hero__avatar img {
+  width: 36px;
+  height: 36px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-hero__info {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-hero__name {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--c-text);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-hero__stats {
+  font-size: 12.5px;
+  color: var(--c-text-2);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-hero__mark {
+  position: absolute;
+  right: -8px;
+  bottom: -14px;
+  pointer-events: none;
+  opacity: 0.06;
+  transform: rotate(-12deg);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-hero__mark img {
+  display: block;
+  width: 96px;
+  height: 96px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-page .page__head {
+  padding-inline: var(--gutter);
+  margin-bottom: 14px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-page .tabs--title {
+  gap: 8px;
+  padding: 3px;
+  background: rgb(255 255 255 / 0.06);
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-page .tabs--title .tabs__tab {
+  height: 36px;
+  padding-inline: 18px;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--c-text-3);
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-page .tabs--title .tabs__tab[data-active] {
+  font-weight: 700;
+  color: #06130d;
+  background: var(--c-accent);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-page .tabs--title .tabs__indicator {
+  display: none;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .me-page .page__tools .text-btn {
+  height: 34px;
+  padding-inline: 12px;
+  font-size: 13px;
+  color: var(--c-text-2);
+  background: rgb(255 255 255 / 0.06);
+  border-radius: var(--r-full);
+}
+
+/* ── 10. 设置页：分组卡片 + 图标行 ────────────────────────────── */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .settings .page__head {
+  padding-inline: var(--gutter);
+  margin-bottom: 10px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .settings .page__title {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .settings__body {
+  gap: 14px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .settings__body .setgroup {
+  padding: 14px 16px 4px;
+  background: linear-gradient(160deg, #171b24, #11141a);
+  border: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 18px;
+  box-shadow: 0 10px 24px -16px rgb(0 0 0 / 0.7);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .setgroup__label {
+  min-height: 28px;
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .setrow {
+  min-height: 56px;
+  gap: 12px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .setrow + .setrow {
+  border-top: 1px solid rgb(255 255 255 / 0.055);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .setrow__label {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .setrow__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--c-text-2);
+  background: rgb(255 255 255 / 0.06);
+  border-radius: 9px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .setrow__icon .icon {
+  --icon: 16px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .settings__body .switch {
+  width: 48px;
+  height: 28px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .settings__body .switch[data-checked] {
+  background: linear-gradient(135deg, var(--c-accent), #3fcb91);
+  box-shadow: 0 2px 10px -2px rgb(var(--bamboo-rgb) / 0.6);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .settings__body .switch .switch__thumb {
+  width: 22px;
+  height: 22px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .settings__body .switch[data-checked] .switch__thumb {
+  transform: translateX(20px);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .settings__body :is(.select, .btn--sm) {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-accent);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .settings__body .select {
+  color: var(--c-text-2);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .about {
+  padding-block: 10px 14px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .about__mark {
+  width: 42px;
+  height: 42px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .about__name {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .about .btn--sm {
+  height: 36px;
+  padding-inline: 14px;
+  color: #06130d;
+  background: var(--c-accent);
+  border-radius: var(--r-full);
+}
+
+/* ── 10.5 视频平台入口 + 网页脚本设置 ─────────────────────────── */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .settings__body .site-group {
+  padding-bottom: 16px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .site-group__hint {
+  margin: -2px 0 14px;
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .site-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 6px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .site-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 2px 0;
+  color: var(--c-text);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 14px;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms var(--ease-out), opacity var(--dur-1);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .site-tile:active {
+  opacity: 0.82;
+  transform: scale(0.93);
+  transition-duration: 60ms;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .site-tile__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 6px 14px -8px rgb(0 0 0 / 0.65);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .site-tile__badge::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.16), rgb(0 0 0 / 0.18));
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .site-tile__badge[data-wide] {
+  font-size: 12.5px;
+  letter-spacing: -0.02em;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .site-tile__name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--c-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .settings__body .setrow--script {
+  padding-block: 10px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .setrow--script .setrow__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .setrow--script .setrow__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .setrow--script .setrow__hint {
+  padding-left: 40px;
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .setrow--script .setrow__side {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+/* ── 10.6 脚本编辑页 ─────────────────────────────────────────── */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-page,
+.app[data-mobile][data-platform='android'][data-form-factor='phone'][data-topbar='none'] .userscript-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: calc(var(--sat) + 10px) var(--gutter) 10px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -8px;
+  color: var(--c-text);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--r-full);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms var(--ease-out), opacity var(--dur-1);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-back:active {
+  opacity: 0.8;
+  transform: scale(0.92);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-back .icon {
+  --icon: 24px;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-head__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--c-text);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-sub {
+  margin: 3px 0 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--c-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-head .userscript-save {
+  flex: none;
+  height: 36px;
+  padding-inline: 16px;
+  font-weight: 700;
+  color: #06130d;
+  background: var(--c-accent);
+  border: 0;
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-head .userscript-save:disabled {
+  color: var(--c-text-3);
+  background: rgb(255 255 255 / 0.08);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-editor {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 4px var(--gutter) 0;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 14px;
+  font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  color: #dbe3ec;
+  tab-size: 2;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  resize: none;
+  background: #0e1117;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 16px;
+  outline: none;
+  overflow: auto;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-textarea:focus {
+  border-color: rgb(var(--bamboo-rgb) / 0.5);
+  box-shadow: 0 0 0 3px rgb(var(--bamboo-rgb) / 0.12);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-foot {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px var(--gutter) calc(var(--sab) + 12px);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-hint {
+  flex: 1;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .userscript-status {
+  min-height: 14px;
+  font-size: 11px;
+  color: var(--c-accent);
+}
+
+/* ── 11. 点击反馈：按钮/标签/选集统一按压手感 ─────────────────── */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] :is(.btn, .icon-btn, .chip, .ep, .text-btn, .select, .tabs__tab, .eplist__item, .watch-summary__toggle, .rank__item, a.cast__item) {
+  transition: transform 140ms var(--ease-out), opacity var(--dur-1), color var(--dur-1), background-color var(--dur-1);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] :is(.btn, .icon-btn, .chip, .ep, .text-btn, .select, .tabs__tab, .eplist__item, .watch-summary__toggle, .rank__item, a.cast__item):active {
+  opacity: 0.86;
+  transform: scale(0.94);
+  transition-duration: 60ms;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .btn--primary:active {
+  box-shadow: 0 2px 10px -2px rgb(var(--bamboo-rgb) / 0.5);
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .btn--primary {
+  font-weight: 700;
+  color: #06130d;
+  background: linear-gradient(135deg, var(--c-accent), #3fcb91);
+  border: none;
+}
+
+/* ── 12. 滑动转场：前进自右滑入，返回自左滑入 ─────────────────── */
+@keyframes android-page-forward {
+  from { opacity: 0; transform: translateX(26px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes android-page-back {
+  from { opacity: 0; transform: translateX(-26px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes android-page-fade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .page {
+  animation: android-page-forward 300ms var(--ease-out) backwards;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'][data-nav-dir='back'] .page {
+  animation-name: android-page-back;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .mobile-watch {
+  animation: android-page-forward 300ms var(--ease-out) backwards;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'][data-nav-dir='back'] .mobile-watch {
+  animation-name: android-page-back;
+}
+
+/* 卡片网格切换分类时轻轻上浮 */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .fade-in {
+  animation: android-page-fade 240ms var(--ease-out);
+}
+
+/* 设置底部弹层自下而上滑入 */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .line-sheet {
+  animation: android-sheet-up 280ms var(--ease-out);
+}
+
+@keyframes android-sheet-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app[data-mobile][data-platform='android'][data-form-factor='phone'] .page,
+  .app[data-mobile][data-platform='android'][data-form-factor='phone'] .mobile-watch,
+  .app[data-mobile][data-platform='android'][data-form-factor='phone'] .fade-in,
+  .app[data-mobile][data-platform='android'][data-form-factor='phone'] .line-sheet,
+  .app[data-mobile][data-platform='android'][data-form-factor='phone'] .search__panel[data-open] {
+    animation: none;
+  }
+
+  .app[data-mobile][data-platform='android'][data-form-factor='phone'] .m-hero .hero__slide {
+    transition: opacity 200ms linear;
+    transform: none !important;
+  }
+}
+
+/* 横屏（全屏播放器）保持原手机布局的浮岛底栏 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav {
+    right: calc(var(--sar) + var(--sp-3));
+    bottom: var(--dock-inset);
+    left: calc(var(--sal) + var(--sp-3));
+    max-width: 460px;
+    height: var(--dock-height);
+    margin-inline: auto;
+    padding: var(--sp-1);
+    background: var(--c-raised);
+    border-radius: var(--r-full);
+  }
+
+  .app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__pill {
+    display: none;
+  }
+
+  .app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__item {
+    flex-direction: row;
+    gap: 6px;
+    height: auto;
+  }
+}
+
+/* ── 13. 我的下载 / 离线播放 / 软件更新 ─────────────────────────── */
+.app[data-mobile][data-platform='android'] :is(.downloads-page, .offline-page) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='tablet'] :is(.downloads-page, .offline-page) {
+  padding-left: var(--tablet-rail-w);
+}
+
+.app[data-mobile][data-platform='android'] :is(.downloads-head, .offline-head) {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  max-width: 860px;
+  padding: calc(var(--sat) + 10px) var(--gutter) 10px;
+  margin-inline: auto;
+}
+
+/* 平板端补充 UserscriptPage 共用的标题栏样式（手机端由上方 phone 规则覆盖）。 */
+.app[data-mobile][data-platform='android'] .userscript-back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -8px;
+  color: var(--c-text);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--r-full);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms var(--ease-out), opacity var(--dur-1);
+}
+
+.app[data-mobile][data-platform='android'] .userscript-back:active {
+  opacity: 0.8;
+  transform: scale(0.92);
+}
+
+.app[data-mobile][data-platform='android'] .userscript-head__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.app[data-mobile][data-platform='android'] .userscript-title {
+  margin: 0;
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--c-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app[data-mobile][data-platform='android'] .userscript-sub {
+  margin: 3px 0 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--c-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app[data-mobile][data-platform='android'] .userscript-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 0;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'] .downloads-body,
+.app[data-mobile][data-platform='android'] .offline-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 860px;
+  min-height: 0;
+  padding: 6px var(--gutter) calc(var(--sab) + 20px);
+  margin-inline: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app[data-mobile][data-platform='android'] .downloads-empty__hint {
+  max-width: 260px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--c-text-3);
+  text-align: center;
+}
+
+.app[data-mobile][data-platform='android'] .dl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.app[data-mobile][data-platform='android'] .dl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: linear-gradient(165deg, #171b24, #11141a);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: 18px;
+  box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.8);
+}
+
+.app[data-mobile][data-platform='android'] .dl-card[data-status='failed'] {
+  border-color: rgb(255 110 110 / 0.3);
+}
+
+.app[data-mobile][data-platform='android'] .dl-card[data-status='completed'] {
+  border-color: rgb(var(--bamboo-rgb) / 0.24);
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__main {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__main:active .dl-card__poster {
+  transform: scale(0.97);
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__poster {
+  position: relative;
+  flex: none;
+  width: 88px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.06);
+  border-radius: 12px;
+  transition: transform 140ms var(--ease-out);
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__poster-fallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  color: var(--c-text-3);
+  place-items: center;
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__play {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  color: #06130d;
+  background: var(--c-accent);
+  border-radius: 50%;
+  box-shadow: 0 4px 10px -2px rgb(0 0 0 / 0.6);
+  place-items: center;
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding-block: 2px;
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__title {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--c-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__sub {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--c-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin-top: 4px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.08);
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__progress-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--c-accent), #3fcb91);
+  border-radius: var(--r-full);
+  transition: width 360ms var(--ease-out);
+}
+
+.app[data-mobile][data-platform='android'] .dl-card[data-status='failed'] .dl-card__progress-fill {
+  background: #ff6e6e;
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__status {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: auto;
+  font-size: 11.5px;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__state {
+  overflow: hidden;
+  color: var(--c-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app[data-mobile][data-platform='android'] .dl-card[data-status='completed'] .dl-card__state {
+  color: var(--c-accent);
+}
+
+.app[data-mobile][data-platform='android'] .dl-card[data-status='failed'] .dl-card__state {
+  color: #ff8a8a;
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__size {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 10px;
+  border-top: 1px solid rgb(255 255 255 / 0.055);
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__actions .btn--sm {
+  gap: 4px;
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__actions .btn--primary.btn--sm {
+  color: #06130d;
+  background: linear-gradient(135deg, var(--c-accent), #3fcb91);
+  border: 0;
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__actions .btn--ghost.btn--sm {
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'] .dl-card__actions .btn .icon {
+  --icon: 14px;
+}
+
+/* 离线播放页 */
+.app[data-mobile][data-platform='android'] .offline-player {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: 16px;
+  aspect-ratio: 16 / 9;
+}
+
+.app[data-mobile][data-platform='android'] .offline-player__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  object-fit: contain;
+}
+
+.app[data-mobile][data-platform='android'] .offline-player__error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--c-text-2);
+  background: rgb(0 0 0 / 0.74);
+}
+
+.app[data-mobile][data-platform='android'] .offline-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  background: linear-gradient(160deg, #171b24, #11141a);
+  border: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 18px;
+}
+
+.app[data-mobile][data-platform='android'] .offline-meta__badge {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  align-self: flex-start;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-accent);
+  background: rgb(var(--bamboo-rgb) / 0.12);
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'] .offline-meta__badge .icon {
+  --icon: 12px;
+}
+
+.app[data-mobile][data-platform='android'] .offline-meta__title {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--c-text);
+}
+
+.app[data-mobile][data-platform='android'] .offline-meta__sub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'] .offline-meta__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* 软件更新卡片 */
+.app[data-mobile][data-platform='android'] .update-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 6px;
+  background: rgb(255 255 255 / 0.045);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: 14px;
+}
+
+.app[data-mobile][data-platform='android'] .update-card[data-status='available'] {
+  background: linear-gradient(150deg, rgb(var(--bamboo-rgb) / 0.16), rgb(255 255 255 / 0.04));
+  border-color: rgb(var(--bamboo-rgb) / 0.34);
+}
+
+.app[data-mobile][data-platform='android'] .update-card__head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.app[data-mobile][data-platform='android'] .update-card__icon {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: var(--c-accent);
+  background: rgb(var(--bamboo-rgb) / 0.14);
+  border-radius: 10px;
+  place-items: center;
+}
+
+.app[data-mobile][data-platform='android'] .update-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.app[data-mobile][data-platform='android'] .update-card__title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--c-text);
+}
+
+.app[data-mobile][data-platform='android'] .update-card__meta {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'] .update-card__check {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-accent);
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'] .update-card__check:disabled {
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'] .update-card__error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #ff8a8a;
+}
+
+.app[data-mobile][data-platform='android'] .update-card__hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'] .update-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.app[data-mobile][data-platform='android'] .update-card__actions .btn--sm {
+  min-height: 36px;
+  padding-inline: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'] .update-card__actions .btn--primary.btn--sm {
+  color: #06130d;
+  background: linear-gradient(135deg, var(--c-accent), #3fcb91);
+  border: 0;
+}
+
+.app[data-mobile][data-platform='android'] .update-card__actions .btn--ghost.btn--sm {
+  color: var(--c-text-2);
+}
+
+.app[data-mobile][data-platform='android'] .update-card .update-progress {
+  height: 5px;
+  max-width: none;
+  margin-top: 0;
+}
+
+.app[data-mobile][data-platform='android'] .update-notes {
+  padding: 10px 12px;
+  background: rgb(0 0 0 / 0.22);
+  border-radius: 10px;
+}
+
+.app[data-mobile][data-platform='android'] .update-notes__title {
+  margin: 0 0 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'] .update-notes__body {
+  max-height: 136px;
+  margin: 0;
+  overflow-y: auto;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--c-text-2);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.app[data-mobile][data-platform='android'] .update-source-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.64);
+  animation: android-fade-in 180ms var(--ease-out);
+}
+
+.app[data-mobile][data-platform='android'] .update-source-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(560px, 100%);
+  max-height: 86dvh;
+  padding: 18px var(--gutter) calc(var(--sab) + 16px);
+  overflow-y: auto;
+  background: #171b24;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -16px 40px -20px rgb(0 0 0 / 0.8);
+  animation: android-sheet-up 260ms var(--ease-out);
+}
+
+.app[data-mobile][data-platform='android'] .update-source-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app[data-mobile][data-platform='android'] .update-source-sheet__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--c-text);
+}
+
+.app[data-mobile][data-platform='android'] .update-source-sheet__desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--c-text-3);
+}
+
+.app[data-mobile][data-platform='android'] .update-source-sheet__input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--c-text);
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 12px;
+}
+
+.app[data-mobile][data-platform='android'] .update-source-sheet__input:focus {
+  border-color: rgb(var(--bamboo-rgb) / 0.55);
+  box-shadow: 0 0 0 3px rgb(var(--bamboo-rgb) / 0.12);
+}
+
+.app[data-mobile][data-platform='android'] .update-source-sheet__error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #ff8a8a;
+}
+
+.app[data-mobile][data-platform='android'] .update-source-sheet__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+
+.app[data-mobile][data-platform='android'] .update-source-sheet__actions .btn--sm {
+  min-height: 36px;
+  padding-inline: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: var(--r-full);
+}
+
+.app[data-mobile][data-platform='android'] .update-source-sheet__actions .btn--primary.btn--sm {
+  color: #06130d;
+  background: linear-gradient(135deg, var(--c-accent), #3fcb91);
+  border: 0;
+}
+
+@keyframes android-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 设置底栏更新红点 */
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__icon {
+  position: relative;
+}
+
+.app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__dot {
+  position: absolute;
+  top: 1px;
+  left: calc(50% + 6px);
+  width: 8px;
+  height: 8px;
+  background: #ff5a5a;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--c-raised, #14171e);
+  animation: android-dot-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes android-dot-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+/* 播放页顶栏下载按钮：没有投屏按钮时靠右，有投屏按钮时紧挨在左侧 */
+.app[data-mobile][data-platform='android'] .player__top .player__download {
+  flex: none;
+}
+
+.app[data-mobile][data-platform='android'] .player__top > .player__download:last-child {
+  margin-inline-start: auto;
+}
+
+.app[data-mobile][data-platform='android'] .player__top .player__download:disabled {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app[data-mobile][data-platform='android'] .update-source-layer,
+  .app[data-mobile][data-platform='android'] .update-source-sheet,
+  .app[data-mobile][data-platform='android'][data-form-factor='phone'] .bottom-nav__dot {
+    animation: none;
+  }
+}
