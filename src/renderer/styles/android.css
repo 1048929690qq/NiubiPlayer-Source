@@ -2217,3 +2217,18 @@
     animation: none;
   }
 }
+/* 发现新版本后定位到更新卡片时的高亮提示 */
+.app[data-mobile][data-platform='android'] .update-card[data-fresh='true'] {
+  animation: update-card-found 1.6s ease-out;
+}
+
+@keyframes update-card-found {
+  0% { box-shadow: 0 0 0 3px rgba(129, 140, 248, .85); }
+  100% { box-shadow: 0 0 0 3px rgba(129, 140, 248, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app[data-mobile][data-platform='android'] .update-card[data-fresh='true'] {
+    animation: none;
+  }
+}

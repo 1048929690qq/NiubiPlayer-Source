@@ -313,7 +313,8 @@ export function createMobileUpdater(deps: MobileUpdaterDeps = {}): MobileUpdater
     let lastError: unknown
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await fetchUpstream(url, { headers: { Accept: config.accept, 'User-Agent': config.agent }, timeoutMs: config.timeoutMs ?? 8500 })
+        // no-cache: manual checks must resolve straight to the newest release, never a CDN-cached older manifest.
+        const res = await fetchUpstream(url, { headers: { Accept: config.accept, 'User-Agent': config.agent, 'Cache-Control': 'no-cache', Pragma: 'no-cache' }, timeoutMs: config.timeoutMs ?? 8500 })
         if (res.status < 200 || res.status >= 300) throw new Error(`HTTP ${res.status}`)
         if (config.expectOrigin && new URL(res.url).origin !== config.expectOrigin) throw new Error('Unexpected response origin')
         return JSON.parse(res.text) as unknown

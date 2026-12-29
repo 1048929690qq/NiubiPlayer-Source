@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { fmt, t } from '../contract/copy'
 import type { UpdateResult } from '../shared/api'
@@ -31,6 +31,25 @@ export function AndroidUpdateSettings() {
   const [sourceOpen, setSourceOpen] = useState(false)
   const [sourceText, setSourceText] = useState(center.prefs.source)
   const [sourceError, setSourceError] = useState<string>()
+  const [fresh, setFresh] = useState(false)
+  const cardRef = useRef<HTMLDivElement>(null)
+
+  // 找到最新版后把更新卡片滚动到视野中间（打开设置时已有待更新版本、或手动检查发现新版本）。
+  const revealLatest = () => {
+    requestAnimationFrame(() => {
+      const el = cardRef.current
+      if (!el) return
+      const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+    })
+  }
+
+  useEffect(() => {
+    if (center.result?.status === 'available') {
+      const timer = window.setTimeout(revealLatest, 120)
+      return () => window.clearTimeout(timer)
+    }
+  }, [])
 
   useEffect(() => window.panda.app.onUpdateProgress(({ transferred, total }) => {
     setPercent(total > 0 ? Math.min(100, Math.floor((transferred / total) * 100)) : undefined)
@@ -68,10 +87,17 @@ export function AndroidUpdateSettings() {
   const check = async () => {
     setDownloaded(false)
     setPercent(undefined)
+    setFresh(false)
     try {
       const result = await checkForUpdatesNow()
       if (result.status === 'current') notify(t.settings.upToDate)
       else if (result.status === 'unpublished') notify(extra.updateUnpublished)
+      else if (result.status === 'available') {
+        // 发现新版本后直接把最新版卡片定位到屏幕中间，不需要手动往下翻。
+        revealLatest()
+        setFresh(true)
+        window.setTimeout(() => setFresh(false), 1800)
+      }
     } catch (error) {
       notify(error instanceof Error && error.message ? error.message : extra.updateFailed)
     }
@@ -135,7 +161,7 @@ export function AndroidUpdateSettings() {
 
   return <section className="setgroup update-group">
     <h2 className="setgroup__label"><Icon name="refresh" size="sm" />{extra.updateGroupTitle}</h2>
-    <div className="update-card" data-status={available ? 'available' : result?.status ?? 'idle'} data-checking={dataAttr(center.checking)}>
+    <div className="update-card" ref={cardRef} data-fresh={dataAttr(fresh)} data-status={available ? 'available' : result?.status ?? 'idle'} data-checking={dataAttr(center.checking)}>
       <div className="update-card__head">
         <span className="update-card__icon" aria-hidden="true"><Icon name={available ? 'download' : 'refresh'} size="sm" /></span>
         <div className="update-card__text">
