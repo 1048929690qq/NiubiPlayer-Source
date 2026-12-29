@@ -781,7 +781,9 @@ export function SearchPage({ query }: { query: string }) {
 export function LibraryPage({ historyTab }: { historyTab: boolean }) {
   const route = useRoute()
   const formFactor = useDeviceLayout(window.panda?.app.platform ?? 'win32')
-  const androidPhone = formFactor === 'phone' && isAndroid(window.panda?.app.platform)
+  // Android app (phone and tablet) exposes the offline downloads tab; the hero card stays phone-only.
+  const androidApp = isAndroid(window.panda?.app.platform)
+  const androidPhone = androidApp && formFactor === 'phone'
   const { state, dispatch } = useUser()
   const confirm = useConfirm()
   const notify = useNotify()
@@ -798,7 +800,7 @@ export function LibraryPage({ historyTab }: { historyTab: boolean }) {
       <span className="me-hero__stats">{fmt(extra.meStats, { fav: state.favorites.length, history: state.history.length })}</span>
     </span>
     <span className="me-hero__mark" aria-hidden="true"><img src={logo} alt="" /></span>
-  </section>}<header className="page__head"><Tabs variant="title" value={historyTab ? 'history' : 'favorites'} items={androidPhone ? [{ value: 'favorites', label: t.me.favorites }, { value: 'history', label: t.me.history }, { value: 'downloads', label: extra.downloadsTab }] : [{ value: 'favorites', label: t.me.favorites }, { value: 'history', label: t.me.history }]} onChange={value => go(value === 'downloads' ? '/downloads' : value === 'history' ? '/me/history' : '/me', { replace: true })} /><div className="page__tools">{historyTab && state.history.length > 0 && <button className="text-btn" onClick={() => void clear()}>{t.action.clear}</button>}</div></header>
+  </section>}<header className="page__head"><Tabs variant="title" value={historyTab ? 'history' : 'favorites'} items={androidApp ? [{ value: 'favorites', label: t.me.favorites }, { value: 'history', label: t.me.history }, { value: 'downloads', label: extra.downloadsTab }] : [{ value: 'favorites', label: t.me.favorites }, { value: 'history', label: t.me.history }]} onChange={value => go(value === 'downloads' ? '/downloads' : value === 'history' ? '/me/history' : '/me', { replace: true })} /><div className="page__tools">{historyTab && state.history.length > 0 && <button className="text-btn" onClick={() => void clear()}>{t.action.clear}</button>}</div></header>
     <LibraryResults key={route.key} cacheKey={pageMemoryKey(route.path, route.query)} ids={ids} historyTab={historyTab} history={state.history} />
   </main>
 }
@@ -890,7 +892,7 @@ const PlaybackSettings = memo(function PlaybackSettings({ mobile, hideSources = 
   </section>
 })
 
-export const SettingsPage = memo(function SettingsPage({ tablet, phone = false }: { tablet: boolean; phone?: boolean }) {
+export const SettingsPage = memo(function SettingsPage({ tablet }: { tablet: boolean; phone?: boolean }) {
   const { dispatch } = useUser()
   const confirm = useConfirm()
   const notify = useNotify()
@@ -904,9 +906,9 @@ export const SettingsPage = memo(function SettingsPage({ tablet, phone = false }
   const isWindows = platform === 'win32'
   const isAndroid = platform === 'android'
   const isAppleMobile = platform === 'ios' || platform === 'ipados'
-  // Android phone build: custom video-site browser + userscript; no source/route management,
-  // update or open-source notice entries in the user UI.
-  const androidUi = isAndroid && phone
+  // Android build (phone and tablet): custom video-site browser + userscript + in-app update;
+  // no source/route management, update or open-source notice entries in the user UI.
+  const androidUi = isAndroid
   useEffect(() => isAndroid ? undefined : window.panda.app.onUpdateProgress(({ transferred, total }) => {
     setDownloadPercent(total > 0 ? Math.min(100, Math.floor((transferred / total) * 100)) : undefined)
   }), [isAndroid])

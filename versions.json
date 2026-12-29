@@ -3,8 +3,8 @@
     "version": "1.2.20"
   },
   "android": {
-    "version": "1.2.22",
-    "versionCode": 22
+    "version": "1.2.23",
+    "versionCode": 23
   },
   "tv": {
     "version": "1.2.12",

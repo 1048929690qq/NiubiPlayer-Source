@@ -249,15 +249,20 @@ function Topbar({ path, query, routeKey, scrolled, hidden, formFactor, onSearchO
 }
 
 function TabletRail({ path }: { path: string }) {
+  const updateCenter = useSyncExternalStore(subscribeUpdateCenter, getUpdateCenter, getUpdateCenter)
+  const updateVersion = updateCenterVersionForBadge(updateCenter)
   const tabs = [
     { href: '#/', label: t.nav.home, icon: 'home' as const, active: path === '/' },
     { href: '#/channel/tv', label: extra.navChannels, icon: 'tv' as const, active: path.startsWith('/channel/') },
     { href: '#/me', label: t.nav.me, icon: 'user' as const, active: path.startsWith('/me') },
-    { href: '#/settings', label: t.nav.settings, icon: 'settings' as const, active: path === '/settings' },
+    { href: '#/settings', label: t.nav.settings, icon: 'settings' as const, active: path === '/settings', badge: Boolean(updateVersion) },
   ]
   return <nav className="tablet-rail" aria-label={extra.bottomNav}>
     <a className="tablet-rail__brand" href="#/" aria-label={t.nav.home}><img src={logo} alt="" /></a>
-    {tabs.map(tab => <a className="tablet-rail__item" key={tab.href} href={tab.href} aria-current={tab.active ? 'page' : undefined}><Icon name={tab.icon} /><span>{tab.label}</span></a>)}
+    {tabs.map(tab => <a className="tablet-rail__item" key={tab.href} href={tab.href} aria-current={tab.active ? 'page' : undefined}>
+      <span className="tablet-rail__icon"><Icon name={tab.icon} />{tab.badge && <span className="tablet-rail__dot" role="status" aria-label={extra.updateAvailableBadge} />}</span>
+      <span>{tab.label}</span>
+    </a>)}
   </nav>
 }
 
@@ -525,7 +530,7 @@ function AppContent() {
   else if (/^\/person\/\d+$/.test(route.path)) page = <PersonPage id={route.path.slice(8)} key={route.path} />
   else if (route.path === '/search') page = searchQuery ? <SearchPage key={searchQuery} query={searchQuery} /> : <SearchHome />
   else if (['/me', '/me/favorites', '/me/history'].includes(route.path)) page = <LibraryPage historyTab={route.path === '/me/history'} />
-  else if (route.path === '/settings') page = <SettingsPage tablet={formFactor === 'tablet'} phone={isPhone} />
+  else if (route.path === '/settings') page = <SettingsPage tablet={formFactor === 'tablet'} />
     else if (route.path === '/userscript') page = <UserscriptPage />
   else if (downloadsPage) page = <DownloadsPage key={route.key} />
   else if (offlineMatch) page = <OfflinePlayerPage key={route.key} id={offlineMatch[1]} />
