@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name              全网VIP视频解析（精简可用版）
 // @namespace         video_vip
-// @version           3.4.1
+// @version           3.5.0
 // @description       全网VIP视频免费破解去广告，支持爱奇艺、腾讯、优酷、芒果、哔哩哔哩等主流视频网站VIP视频解析，适配桌面端和移动端【脚本长期维护更新，完全免费，无广告，仅限学习交流！】
 // @license           GPL-3.0 License
 // @include           *://v.qq.com/x/page/*
@@ -118,9 +118,10 @@ const util = (function () {
         mediaCleanerStarted = true;
         blockNativeMediaPlayback();
         mutePageMedia();
+        // Slower safety sweep: the play hook and MutationObserver already stop media promptly.
         setInterval(() => {
             mutePageMedia();
-        }, 500);
+        }, 1500);
         const target = document.documentElement || document.body;
         if (!target || !window.MutationObserver) {
             return;
@@ -206,6 +207,13 @@ const superVip = (function () {
         countdownTimer: null,
         switchDelayTimer: null,
         switchTried: {},
+        // Track the parsed iframe so in-site video switches (SPA / in-place episode swaps) rebuild it.
+        playerShown: false,
+        parsedHref: null,
+        lastWatchHref: null,
+        navDebounceTimer: null,
+        replaceTimer: null,
+        lossObserver: null,
         responseTimeout: 15000,
         videoParseList: [
             {"name": "臻享解析", "type": "1,3", "url": "https://aibox.eu.org/?url="},
@@ -590,7 +598,7 @@ const superVip = (function () {
             root.querySelector('#vipx-popup').addEventListener('click', (event) => {
                 event.stopPropagation();
                 const index = sourceIndex(_CONFIG_.activeIndex);
-                GM_openInTab(_CONFIG_.videoParseList[index].url + window.location.href, {active: true, insert: true, setParent: true});
+                GM_openInTab(_CONFIG_.videoParseList[index].url + encodeURIComponent(window.location.href), {active: true, insert: true, setParent: true});
             });
             document.addEventListener('click', (event) => {
                 if (root.classList.contains('open') && !root.contains(event.target)) _this.setPanel(false);
@@ -639,6 +647,7 @@ const superVip = (function () {
         showPlayerWindow(index, options = {}) {
             index = sourceIndex(index);
             this.clearWatchdog();
+            _CONFIG_.playerShown = false;
             this.setPanel(false);
             _CONFIG_.attemptId += 1;
             const attemptId = _CONFIG_.attemptId;
@@ -653,7 +662,9 @@ const superVip = (function () {
                 .then((container) => {
                     if (attemptId !== _CONFIG_.attemptId) return;
                     const type = videoObj.type;
-                    const url = videoObj.url + window.location.href;
+                    // Encode the page URL: video page links often contain "&" (e.g. cid=...&vid=...),
+                    // and an unencoded copy would lose everything after the first "&".
+                    const url = videoObj.url + encodeURIComponent(window.location.href);
                     if (!type.includes('1')) return;
                     const cleanupSelectors = [...new Set(((_CONFIG_.currentPlayerNode.displayNodes || []).concat(_CONFIG_.currentPlayerNode.cleanupNodes || [])).filter(Boolean))];
                     const cleanup = () => {
@@ -712,6 +723,9 @@ const superVip = (function () {
                     iframe.src = url;
                     iframeWrapper.appendChild(iframe);
                     container.appendChild(iframeWrapper);
+                    _CONFIG_.playerShown = true;
+                    _CONFIG_.parsedHref = window.location.href;
+                    this.observePlayerContainer(container);
                     if (settled) return;
                     const seconds = Math.round(timeoutMs / 1000);
                     this.setStatus('loading', `正在连接「${videoObj.name}」 ${seconds}s`);
@@ -728,22 +742,85 @@ const superVip = (function () {
                 });
         }
 
-        postHandle(container) {
-            if (!!GM_getValue(_CONFIG_.autoPlayerKey, null)) {
-                util.urlChangeReload();
-            } else {
-                let oldHref = window.location.href;
-                let interval = setInterval(() => {
-                    let newHref = window.location.href;
-                    if (oldHref !== newHref) {
-                        oldHref = newHref;
-                        if (!!GM_getValue(_CONFIG_.flag, null)){
-                            clearInterval(interval);
-                            window.location.reload();
-                        }
-                    }
-                }, 1000);
+        /** True while our parse iframe is still attached to the page. */
+        isPlayerFrameConnected() {
+            const wrapper = document.querySelector('.' + _CONFIG_.iframeWrapperClass);
+            return !!(wrapper && wrapper.isConnected && wrapper.querySelector('iframe'));
+        }
+
+        /** Watches the player container: if the site re-renders its own player (in-place episode switch), re-parse. */
+        observePlayerContainer(container) {
+            if (_CONFIG_.lossObserver) {
+                try { _CONFIG_.lossObserver.disconnect(); } catch (e) {}
+                _CONFIG_.lossObserver = null;
             }
+            if (!window.MutationObserver) return;
+            try {
+                const observer = new MutationObserver(() => {
+                    if (!_CONFIG_.playerShown) return;
+                    if (this.isPlayerFrameConnected()) return;
+                    this.handlePlayerReplaced();
+                });
+                observer.observe(container, {childList: true, subtree: true});
+                _CONFIG_.lossObserver = observer;
+            } catch (e) {}
+        }
+
+        /**
+         * The site swapped its own player into the container (episode/related video switched in place).
+         * The URL watcher already covers address changes; here the URL stays the same, so the old href
+         * no longer describes what is on screen: reload so the page and parser both start from the
+         * address bar state instead of reusing the previous video.
+         */
+        handlePlayerReplaced() {
+            if (!_CONFIG_.playerShown || _CONFIG_.replaceTimer) return;
+            _CONFIG_.playerShown = false;
+            _CONFIG_.replaceTimer = setTimeout(() => {
+                _CONFIG_.replaceTimer = null;
+                if (_CONFIG_.playerShown) return;
+                const href = window.location.href;
+                if (href && href !== _CONFIG_.parsedHref) {
+                    this.showPlayerWindow(_CONFIG_.activeIndex);
+                } else {
+                    window.location.reload();
+                }
+            }, 600);
+        }
+
+        /** Rebuilds the parse iframe whenever the site navigates to another video without a full reload. */
+        watchNavigation() {
+            const onChange = () => {
+                const href = window.location.href;
+                if (href === _CONFIG_.lastWatchHref) return;
+                _CONFIG_.lastWatchHref = href;
+                if (_CONFIG_.navDebounceTimer) clearTimeout(_CONFIG_.navDebounceTimer);
+                _CONFIG_.navDebounceTimer = setTimeout(() => {
+                    _CONFIG_.navDebounceTimer = null;
+                    if (!_CONFIG_.playerShown) return;
+                    if (window.location.href === _CONFIG_.parsedHref) return;
+                    this.showPlayerWindow(_CONFIG_.activeIndex);
+                }, 350);
+            };
+            _CONFIG_.lastWatchHref = window.location.href;
+            window.addEventListener('popstate', onChange);
+            window.addEventListener('hashchange', onChange);
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted && _CONFIG_.playerShown) {
+                    // Back/forward cache restored a page that still holds the previous parsed iframe.
+                    this.showPlayerWindow(_CONFIG_.activeIndex);
+                }
+            });
+            setInterval(() => {
+                if (window.location.href !== _CONFIG_.lastWatchHref) {
+                    onChange();
+                    return;
+                }
+                if (_CONFIG_.playerShown && !this.isPlayerFrameConnected()) this.handlePlayerReplaced();
+            }, 800);
+        }
+
+        postHandle(container) {
+            this.watchNavigation();
         }
 
     }

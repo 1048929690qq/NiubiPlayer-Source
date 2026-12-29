@@ -20,6 +20,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.CookieManager
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -67,6 +68,7 @@ class WebSiteActivity : Activity() {
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var orientationBeforeFullscreen: Int? = null
     private var backInvokedCallback: Any? = null
+    private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -128,6 +130,25 @@ class WebSiteActivity : Activity() {
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
         handleBackNavigation()
+    }
+
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == FILE_CHOOSER_REQUEST) {
+            val callback = fileChooserCallback
+            fileChooserCallback = null
+            val clip = data?.clipData
+            val uris: Array<Uri>? = when {
+                resultCode != RESULT_OK || data == null -> null
+                clip != null && clip.itemCount > 0 -> Array(clip.itemCount) { clip.getItemAt(it).uri }
+                data.data != null -> arrayOf(data.data!!)
+                else -> null
+            }
+            callback?.onReceiveValue(uris)
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     private fun handleBackNavigation() {
@@ -323,6 +344,16 @@ class WebSiteActivity : Activity() {
         }
         applyDeviceMode()
         scriptHandledByDocumentStart = UserscriptInjector.install(view, store)
+        // Site pages often link to APKs or media files; there is no in-browser download manager,
+        // so tell the user instead of silently ignoring the tap.
+        view.setDownloadListener { _, _, _, mimetype, _ ->
+            val message = if (mimetype?.contains("video", ignoreCase = true) == true) {
+                "网页内暂不支持直接下载视频，请返回播放页使用「下载」"
+            } else {
+                "网页内暂不支持下载文件"
+            }
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        }
         view.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val uri = request?.url ?: return false
@@ -376,6 +407,26 @@ class WebSiteActivity : Activity() {
 
             override fun onHideCustomView() {
                 hideCustomView()
+            }
+
+            override fun onShowFileChooser(view: WebView?, filePathCallback: ValueCallback<Array<Uri>>?, fileChooserParams: FileChooserParams?): Boolean {
+                val activity = this@WebSiteActivity
+                activity.fileChooserCallback?.onReceiveValue(null)
+                activity.fileChooserCallback = filePathCallback
+                return try {
+                    val accept = fileChooserParams?.acceptTypes?.firstOrNull { it.isNotBlank() }
+                    val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = if (accept.isNullOrBlank() || accept.contains('*')) "*/*" else accept
+                        if (fileChooserParams?.mode == FileChooserParams.MODE_OPEN_MULTIPLE) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    }
+                    activity.startActivityForResult(Intent.createChooser(intent, "选择文件"), FILE_CHOOSER_REQUEST)
+                    true
+                } catch (_: Exception) {
+                    activity.fileChooserCallback?.onReceiveValue(null)
+                    activity.fileChooserCallback = null
+                    false
+                }
             }
         }
         webContainer.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -499,6 +550,7 @@ class WebSiteActivity : Activity() {
     companion object {
         const val EXTRA_URL = "url"
         const val EXTRA_TITLE = "title"
+        private const val FILE_CHOOSER_REQUEST = 4101
         private val COLOR_BG = Color.parseColor("#07090D")
         private val COLOR_BAR = Color.parseColor("#0D1016")
         private val COLOR_CHIP = Color.parseColor("#1B222C")
